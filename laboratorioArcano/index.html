@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Francisco Javier Carrera Barrios">
+  <title>Laboratorio Arcano</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/vista.js"></script>
+</head>
+<body>
+  <div class="pagina">
+
+    <header class="cabecera">
+      <div class="marca">
+        <span class="logo">✦</span>
+        <span>Laboratorio Arcano</span>
+      </div>
+      <span class="nota-cabecera">Mesa de mezclas · Cuaderno nº 01</span>
+    </header>
+
+    <section class="portada">
+      <div class="portada-texto">
+        <span class="insignia">Dos retos por resolver</span>
+        <h1>Mezcla, prueba y descubre.</h1>
+        <p>Combina dos ingredientes cada vez. Cada descubrimiento se puede usar en mezclas nuevas. Gana quien llegue al objetivo con menos intentos.</p>
+        <ul class="datos">
+          <li><strong>06</strong><span>ingredientes iniciales</span></li>
+          <li><strong>09</strong><span>recetas</span></li>
+          <li><strong>02</strong><span>retos</span></li>
+        </ul>
+      </div>
+
+      <svg class="portada-dibujo" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="90" fill="#2d2440" />
+        <rect x="85" y="35" width="30" height="45" rx="4" fill="#4d405f" />
+        <path d="M85 80 L45 150 Q40 165 58 165 L142 165 Q160 165 155 150 L115 80 Z" fill="#4d405f" />
+        <path d="M66 125 L134 125 L150 152 Q153 160 142 160 L58 160 Q47 160 50 152 Z" fill="#f0be76" />
+        <circle cx="90" cy="140" r="5" fill="#fff3d6" />
+        <circle cx="110" cy="132" r="3" fill="#fff3d6" />
+        <text x="150" y="60" font-size="22" fill="#e3c6f3">✦</text>
+        <text x="38" y="80" font-size="14" fill="#f0be76">✦</text>
+      </svg>
+    </section>
+
+    <nav class="retos">
+      <a href="?reto=luz" id="reto-luz">✦ Luz eterna</a>
+      <a href="?reto=antidoto" id="reto-antidoto">◈ Antídoto</a>
+    </nav>
+
+    <main class="rejilla">
+      <section class="tarjeta mesa-trabajo">
+        <p class="etiqueta">01 / Mesa de trabajo</p>
+        <h2>Prueba una pareja</h2>
+        <p class="texto-suave">El orden no importa. Las mezclas sin receta también cuentan como intento.</p>
+
+        <div class="caja-objetivo">
+          <span class="etiqueta">Objetivo de esta partida</span>
+          <strong id="objetivo"></strong>
+        </div>
+
+        <form id="formulario" class="mesa">
+          <label class="campo">
+            <span>Primer ingrediente</span>
+            <select id="ingrediente-a"></select>
+          </label>
+          <span class="mas">+</span>
+          <label class="campo">
+            <span>Segundo ingrediente</span>
+            <select id="ingrediente-b"></select>
+          </label>
+          <button type="submit" id="boton-combinar" class="boton-principal">Combinar ingredientes →</button>
+        </form>
+
+        <div class="caja-resultado">
+          <span class="etiqueta">Resultado</span>
+          <p id="resultado">Elige dos ingredientes disponibles.</p>
+        </div>
+
+        <p id="aviso" class="aviso" hidden></p>
+      </section>
+
+      <section class="tarjeta cuaderno-mesa">
+        <div class="cabecera-cuaderno">
+          <div>
+            <p class="etiqueta">02 / Cuaderno de mesa</p>
+            <h2>Lo que has obtenido</h2>
+          </div>
+          <p class="marcador"><strong id="intentos">0</strong><span>intentos</span></p>
+        </div>
+
+        <ol id="cuaderno" class="cuaderno"></ol>
+
+        <div class="botones">
+          <button type="button" id="boton-recetario" class="boton-secundario">Abrir recetario ↗</button>
+          <button type="button" id="boton-nueva" class="boton-enlace">Nueva partida</button>
+        </div>
+      </section>
+
+      <section id="recetario-pagina" class="tarjeta recetario" hidden>
+        <p class="etiqueta">03 / Recetario</p>
+        <h2>Recetas descubiertas</h2>
+        <div id="recetario-contenido"></div>
+      </section>
+    </main>
+
+    <footer class="pie">Laboratorio Arcano · Mesa de alquimia</footer>
+  </div>
+</body>
+</html>
