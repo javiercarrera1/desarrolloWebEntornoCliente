@@ -2,8 +2,6 @@
 
 Autor: Francisco Javier Carrera Barrios
 
-Simulador por turnos para la terminal. Cinco personas tienen que aguantar 10 días en un búnker durante un apocalipsis zombi.
-
 ## Cómo ejecutarlo
 
 Hace falta Node.js. Desde la carpeta de `simulador.js`:
@@ -18,7 +16,7 @@ node simulador.js demo      # demostración
 
 En cada turno se escribe una acción: `racionar`, `explorar`, `reparar`, `cultivar` o `animar`. Da igual escribirla en mayúsculas o con espacios delante o detrás.
 
-La demostración juega sola con la lista `estrategiaDePrueba` y para en cuanto hay victoria o derrota. Con estas reglas pierde en el turno 4 porque se acaba la energía. Si una acción de la lista no se puede pagar, pasa a la siguiente sin avanzar el turno.
+La demostración juega sola con la lista `estrategiaDePrueba` y para en cuanto hay victoria o derrota. Con estas reglas pierde en el turno 4 porque se acaba la energía.
 
 ## Reglas
 
@@ -78,8 +76,6 @@ VICTORIA o DERROTA y el motivo
 ## Transcripción de una partida
 
 ```text
-Te damos la bienvenida al Búnker 13. Mantén al grupo con vida durante 10 días.
-
 =============== TURNO 1 de 10 ===============
 Supervivientes: 5
 Recursos: agua 24/40 | comida 30/50 | energía 18/30 | chatarra 6/20
@@ -96,8 +92,7 @@ Escribe una acción (racionar, explorar, reparar, cultivar, animar):   EXPLORAR
 
 --- Resumen del turno 1 ---
 Acción elegida: explorar
-Consumo: 5 de agua, 10 de comida y 5 de energía
-Incidente: Ninguno (No hay cambios)
+Incidente: Ninguno
 Recursos: agua 27/40 | comida 30/50 | energía 11/30 | chatarra 10/20
 Amenaza: 30 | Moral: 70 | Supervivientes: 5
 
@@ -120,8 +115,7 @@ Escribe una acción (racionar, explorar, reparar, cultivar, animar): explorar
 
 --- Resumen del turno 2 ---
 Acción elegida: explorar
-Consumo: 5 de agua, 10 de comida y 5 de energía
-Incidente: Alarma exterior (Resta 5 de moral)
+Incidente: Alarma exterior
 Recursos: agua 30/40 | comida 30/50 | energía 4/30 | chatarra 14/20
 Amenaza: 45 | Moral: 65 | Supervivientes: 5
 
@@ -141,8 +135,7 @@ Escribe una acción (racionar, explorar, reparar, cultivar, animar): explorar
 
 --- Resumen del turno 3 ---
 Acción elegida: explorar
-Consumo: 5 de agua, 10 de comida y 5 de energía
-Incidente: Alarma exterior (Resta 5 de moral)
+Incidente: Alarma exterior
 Recursos: agua 33/40 | comida 30/50 | energía 0/30 | chatarra 18/20
 Amenaza: 60 | Moral: 60 | Supervivientes: 5
 

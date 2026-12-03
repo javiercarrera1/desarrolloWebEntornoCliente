@@ -147,7 +147,6 @@ function elegirIncidente(amenaza) {
   if (amenaza >= 70) {
     return {
       nombre: "Ataque zombi",
-      descripcion: "Resta 1 superviviente y 10 de moral",
       moral: -10,
       supervivientes: -1,
     };
@@ -155,14 +154,12 @@ function elegirIncidente(amenaza) {
   if (amenaza >= 40) {
     return {
       nombre: "Alarma exterior",
-      descripcion: "Resta 5 de moral",
       moral: -5,
       supervivientes: 0,
     };
   }
   return {
     nombre: "Ninguno",
-    descripcion: "No hay cambios",
     moral: 0,
     supervivientes: 0,
   };
@@ -341,9 +338,7 @@ function resolverTurno(estado, accion) {
   let resumen = {
     turno: estado.turno,
     accion: accion,
-    consumo: { agua: consumoAgua, comida: consumoComida, energia: consumoEnergia },
     incidente: incidente.nombre,
-    efectoIncidente: incidente.descripcion,
     recursos: { ...ajustado.recursos },
     amenaza: ajustado.amenaza,
     supervivientes: ajustado.supervivientes,
@@ -450,8 +445,7 @@ function mostrarResumen(resumen, capacidad) {
   console.log("");
   console.log("--- Resumen del turno " + resumen.turno + " ---");
   console.log("Acción elegida: " + resumen.accion);
-  console.log("Consumo: " + describirCantidades(resumen.consumo));
-  console.log("Incidente: " + resumen.incidente + " (" + resumen.efectoIncidente + ")");
+  console.log("Incidente: " + resumen.incidente);
   console.log("Recursos: " + textoRecursos(resumen.recursos, capacidad));
   console.log(
     "Amenaza: " + resumen.amenaza + " | Moral: " + resumen.recursos.moral +
@@ -506,8 +500,6 @@ function pedirAccion(estado) {
 
 // partida normal, maximo 10 turnos
 function jugarPartida() {
-  console.log("Te damos la bienvenida al Búnker 13. Mantén al grupo con vida durante 10 días.");
-
   let estado = crearEstadoInicial();
   validarEstado(estado);
   let final = comprobarFinal(estado);
@@ -525,11 +517,7 @@ function jugarPartida() {
 }
 
 // demo con estrategiaDePrueba, para si hay victoria o derrota
-// si una accion no se puede pagar se pasa a la siguiente en el mismo turno
 function jugarDemostracion() {
-  console.log("MODO DE DEMOSTRACIÓN");
-  console.log("Estrategia: " + estrategiaDePrueba.join(", "));
-
   let estado = crearEstadoInicial();
   validarEstado(estado);
   let final = comprobarFinal(estado);
@@ -537,25 +525,13 @@ function jugarDemostracion() {
 
   for (let i = 0; i < estrategiaDePrueba.length && final.terminado === false; i++) {
     let accion = estrategiaDePrueba[i];
-
-    if (puedeEjecutarse(estado, accion) === false) {
-      console.log("");
-      console.log("Turno " + estado.turno + ": " + explicarFaltaDeRecursos(estado, accion));
-      console.log("Se usa la siguiente acción de la lista para el mismo turno.");
-    } else {
-      let resultado = resolverTurno(estado, accion);
-      estado = resultado.estado;
-      mostrarResumen(resultado.resumen, estado.capacidad);
-      final = comprobarFinal(estado);
-    }
+    let resultado = resolverTurno(estado, accion);
+    estado = resultado.estado;
+    mostrarResumen(resultado.resumen, estado.capacidad);
+    final = comprobarFinal(estado);
   }
 
-  if (final.terminado) {
-    mostrarResultado(final);
-  } else {
-    console.log("");
-    console.log("La lista de acciones se ha terminado antes de acabar la partida.");
-  }
+  mostrarResultado(final);
 }
 
 // con "demo" juega la demostracion, si no la partida normal
