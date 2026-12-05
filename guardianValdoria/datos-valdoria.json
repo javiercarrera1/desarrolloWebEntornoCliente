@@ -1,0 +1,2253 @@
+{
+  "juego": {
+    "nombre": "El Guardián de Valdoria",
+    "version": 2,
+    "idioma": "es",
+    "tecnologias": [
+      "HTML5",
+      "CSS3",
+      "JavaScript ES2020+"
+    ],
+    "dependenciasExternas": [],
+    "guardia": {
+      "turnos": 20,
+      "visitantesPorGuardia": 20,
+      "visitantesCatalogo": 45,
+      "orden": "aleatorio sin repetición",
+      "pulsos": [
+        4,
+        8,
+        12,
+        16,
+        20
+      ]
+    },
+    "acciones": [
+      "interrogar",
+      "aceptar",
+      "rechazar"
+    ],
+    "interrogatoriosPorVisitante": 1,
+    "guardado": {
+      "clave": "valdoria:save:v2",
+      "formato": "JSON en localStorage"
+    }
+  },
+  "estadoInicial": {
+    "moral": 60,
+    "seguridad": 60,
+    "prosperidad": 40,
+    "habitantesIniciales": 8,
+    "casas": 4,
+    "personasPorCasa": 3,
+    "residentes": 0,
+    "turno": 0,
+    "fallecimientos": 0
+  },
+  "estadisticas": {
+    "rango": [
+      0,
+      100
+    ],
+    "clamp": "Math.max(0, Math.min(100, Math.round(valor + delta)))",
+    "colapso": "La guardia termina al llegar a 0 en moral, seguridad o prosperidad."
+  },
+  "decisiones": {
+    "interrogar": "Muestra pistaInterrogatorio; no consume turno ni modifica estadísticas.",
+    "aceptar": "Aplica efectoEntrada, añade residente y consume un turno.",
+    "rechazar": "Aplica efectoRechazo, no crea residente y consume un turno.",
+    "narrativa": "intencionReal y categoriaOculta se revelan al final de la guardia."
+  },
+  "pulso": {
+    "pasos": [
+      "Aplicar hacinamiento",
+      "Aplicar mantenimiento de la villa",
+      "Aplicar hasta dos trabajos pendientes",
+      "Aplicar sinergias de oficios",
+      "Crear candidatos de construcción, amistad, romance, rivalidad, pelea, estafa y muerte",
+      "Hacer una tirada por candidato elegible",
+      "Resolver como máximo dos sucesos narrativos; priorizar muerte y después pelea",
+      "Guardar el pulso para que una recarga no vuelva a aplicarlo"
+    ],
+    "mantenimiento": {
+      "moral": -5,
+      "seguridad": -2,
+      "prosperidad": -10,
+      "penalizacionAdicional": -3,
+      "umbralEstadistica": 30
+    },
+    "hacinamiento": {
+      "capacidad": "casas * personasPorCasa",
+      "exceso": "poblacion - capacidad",
+      "niveles": "min(3, ceil(exceso / 3))",
+      "moralPorNivel": -3,
+      "seguridadSiExcesoMinimo4": -2
+    },
+    "construccion": {
+      "oficios": [
+        "albañil",
+        "carpintero"
+      ],
+      "limiteCasasPorResidente": 2,
+      "requierePoblacionMinima": "capacidad - 2",
+      "prosperidadMinima": 10,
+      "probabilidadConDosOficios": 70,
+      "probabilidadNormal": 55,
+      "efectoConDosOficios": {
+        "prosperidad": -3,
+        "moral": 2
+      },
+      "efectoNormal": {
+        "prosperidad": -5,
+        "moral": 2
+      }
+    },
+    "trabajo": {
+      "maximoResidentesPorPulso": 2,
+      "unaVezPorResidente": true,
+      "orden": "turnoIngreso ascendente y luego id",
+      "efectosPorOficio": {
+        "guardia": {
+          "seguridad": 6
+        },
+        "sanador": {
+          "moral": 5
+        },
+        "comerciante": {
+          "prosperidad": 5
+        },
+        "agricultor": {
+          "prosperidad": 4
+        },
+        "artesano": {
+          "prosperidad": 4
+        },
+        "albañil": {
+          "prosperidad": 2
+        },
+        "carpintero": {
+          "prosperidad": 2
+        },
+        "herborista": {
+          "moral": 4
+        },
+        "artista": {
+          "moral": 4
+        },
+        "escriba": {
+          "seguridad": 3
+        },
+        "posadero": {
+          "moral": 3,
+          "prosperidad": 2
+        },
+        "mensajero": {
+          "seguridad": 2,
+          "prosperidad": 1
+        },
+        "pescador": {
+          "prosperidad": 3
+        },
+        "herrero": {}
+      },
+      "sinergias": [
+        {
+          "oficios": [
+            "herrero",
+            "guardia"
+          ],
+          "efecto": {
+            "seguridad": 2
+          }
+        },
+        {
+          "oficios": [
+            "sanador",
+            "herborista"
+          ],
+          "efecto": {
+            "moral": 2
+          }
+        },
+        {
+          "oficios": [
+            "comerciante",
+            "posadero"
+          ],
+          "efecto": {
+            "prosperidad": 2
+          }
+        }
+      ]
+    },
+    "eventosMaximosNarrativos": 2,
+    "limiteMuertesPorGuardia": 2
+  },
+  "relaciones": {
+    "tipos": [
+      "amistad",
+      "pareja",
+      "rivalidad"
+    ],
+    "campos": [
+      "id",
+      "tipo",
+      "idA",
+      "idB",
+      "activa",
+      "turnoCreacion",
+      "turnoFin"
+    ],
+    "ordenIds": "idA < idB",
+    "romance": {
+      "requisitos": [
+        "Ambos aceptados y vivos",
+        "Ambos buscan pareja",
+        "Romanticismo >= 2 para ambos",
+        "Atracción recíproca según género",
+        "Amistad activa anterior al turno actual",
+        "Ninguno tiene otra pareja activa",
+        "Puntuación >= 72"
+      ],
+      "probabilidad": "min(65, 18 + 2 * (puntuacion - 72))",
+      "efecto": {
+        "moral": 4
+      }
+    },
+    "rivalidad": {
+      "requisito": "Pareja compatible <= 30, no tener rivalidad previa ni pareja activa",
+      "probabilidad": "min(82, 40 + floor((30 - puntuacion) * 1.2))",
+      "efecto": {
+        "moral": -7,
+        "seguridad": -5
+      }
+    },
+    "amistad": {
+      "puntuacion": "40 + 12 por cada valor compartido (máximo 2) + 8 si ambos son amables + 8 si ambos tienen sociabilidad >= 3 + 6 si comparten sector laboral - 20 si violento frente a pacifista - 16 si tramposo frente a honesto - 8 si diferencia de sociabilidad >= 3; limitar 0..100",
+      "minimo": 60,
+      "probabilidad": "min(80, 20 + floor((puntuacion - 60) * 1.5))",
+      "efecto": {
+        "moral": 3
+      }
+    }
+  },
+  "incidentes": {
+    "pelea": {
+      "disparadores": [
+        "Rasgo conflictivo",
+        "Rasgo violento",
+        "Rasgo impulsivo con impulsividad >= 3",
+        "Marca riesgosEventos contiene pelea"
+      ],
+      "bloqueadaSi": "seguridad >= 90",
+      "probabilidad": "clamp(24 + floor(0.6 * (100 - seguridad)) + 10 * (agresores - 1) + 4 * max(0, impulsividad - 1) - 10 si hay guardia, 20, 82)",
+      "efecto": {
+        "seguridad": -9,
+        "moral": -7
+      }
+    },
+    "estafa": {
+      "requisitos": [
+        "Rasgo tramposo",
+        "Marca de evento estafa",
+        "No consumada anteriormente",
+        "Prosperidad >= 5"
+      ],
+      "probabilidad": "clamp(18 + floor(0.5 * (100 - seguridad)) + 5 * (estafadores - 1) - 8 si hay guardia, 5, 75)",
+      "efecto": {
+        "prosperidad": -15,
+        "seguridad": -5,
+        "moral": -4
+      }
+    },
+    "muerte": {
+      "limitePorGuardia": 2,
+      "requisitos": [
+        "Al menos dos residentes vivos",
+        "Agresor: violento o conflictivo con impulsividad >= 2, o riesgoEventos contiene violencia",
+        "La violencia general solo se intenta con seguridad < 84",
+        "Rivalidad activa: un miembro agresor puede atacar al otro",
+        "Pareja activa: el agresor debe ser violento y tener impulsividad >= 3"
+      ],
+      "seleccion": "Primero rivalidades activas, luego parejas activas y después violencia general.",
+      "probabilidad": "clamp(base 34 rivalidad / 24 pareja / 25 general + floor(0.6 * max(0, 60 - seguridad)) + 5 * impulsividad + min(9, 3 * vínculos cercanos de la víctima) - 8 si hay guardia - floor(1.2 * (seguridad - 70)) si seguridad > 70, 18, 82)",
+      "efecto": "seguridad -20; prosperidad -9; moral -22 y hasta -9 adicionales por amistades o parejas activas de la víctima",
+      "consecuencias": "La víctima muere, deja de participar y sus relaciones activas se cierran con turnoFin."
+    }
+  },
+  "interfaz": {
+    "pantallas": [
+      "Inicio",
+      "Tutorial",
+      "Puerta y ficha del visitante",
+      "Decisión",
+      "Parte del pulso",
+      "Habitantes",
+      "Relaciones",
+      "Diario",
+      "Resumen final",
+      "Intenciones reveladas"
+    ],
+    "accesibilidad": [
+      "Diseño responsive",
+      "Botones con etiquetas claras",
+      "Texto seguro mediante textContent o escape correcto",
+      "Aviso de guardia interrumpida con estadística agotada"
+    ]
+  },
+  "estadoGuardado": {
+    "campos": [
+      "version",
+      "seed",
+      "rngState",
+      "fase",
+      "ordenVisitantes",
+      "turno",
+      "interrogadoActual",
+      "resultadoDecision",
+      "hitosProcesados",
+      "acontecimientosPendientes",
+      "moral",
+      "seguridad",
+      "prosperidad",
+      "habitantesIniciales",
+      "casas",
+      "residentes",
+      "relaciones",
+      "decisiones",
+      "diario",
+      "fallecimientos"
+    ],
+    "validacion": "Comprobar versión, turnos, ids, relaciones, límites de estadísticas y coherencia antes de usar datos."
+  },
+  "catalogoVisitantes": [
+    {
+      "id": "hum-01",
+      "nombre": "Mara del Puente",
+      "raza": "humano",
+      "genero": "mujer",
+      "edad": 29,
+      "retrato": "humana_02_artesana.webp",
+      "procedencia": "Campos de Liria",
+      "oficio": "sanador",
+      "historia": "Recorrió las aldeas del este curando la fiebre del trigo.",
+      "pistaInicial": "Transporta un maletín con frascos sin marcas.",
+      "pistaInterrogatorio": "Ofrece mostrar recetas y un salvoconducto firmado por un hospital rural.",
+      "intencionReal": "Desea abrir una enfermería gratuita y reunirse con su hermana.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "justicia"
+      ],
+      "rasgos": [
+        "amable",
+        "honesto",
+        "protector"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 1,
+      "romanticismo": 4,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "hum-02",
+      "nombre": "Gared Puñorrojo",
+      "raza": "humano",
+      "genero": "hombre",
+      "edad": 42,
+      "retrato": "humano_03_veterano.webp",
+      "procedencia": "Frontera de Orna",
+      "oficio": "guardia",
+      "historia": "Fue sargento de una fortaleza que ya no existe.",
+      "pistaInicial": "Oculta una cicatriz detrás del cuello de la armadura.",
+      "pistaInterrogatorio": "Su antigua unidad fue disuelta tras denunciar abusos de su capitán.",
+      "intencionReal": "Busca un puesto de guardia honorable; es protector pero reservado.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "justicia",
+        "tradicion"
+      ],
+      "rasgos": [
+        "leal",
+        "protector",
+        "reservado"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 1,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 0,
+        "seguridad": 5,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": -2,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "hum-03",
+      "nombre": "Iria de los Faroles",
+      "raza": "humano",
+      "genero": "mujer",
+      "edad": 34,
+      "retrato": "humana_04_noble.webp",
+      "procedencia": "Mercado de Mern",
+      "oficio": "comerciante",
+      "historia": "Viaja vendiendo velas, tintes y telas de gran calidad.",
+      "pistaInicial": "El libro de cuentas parece tener varias páginas arrancadas.",
+      "pistaInterrogatorio": "Explica que perdió las páginas al huir de unos bandidos, pero evita un nombre concreto.",
+      "intencionReal": "Piensa falsificar pesos para obtener beneficios a costa de los vecinos.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "comercio",
+        "poder"
+      ],
+      "rasgos": [
+        "ambicioso",
+        "tramposo",
+        "sociable"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 2,
+      "romanticismo": 2,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -1,
+        "seguridad": -1,
+        "prosperidad": 3
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": -2
+      },
+      "riesgosEventos": [
+        "estafa"
+      ]
+    },
+    {
+      "id": "hum-04",
+      "nombre": "Tomás del Álamo",
+      "raza": "humano",
+      "genero": "hombre",
+      "edad": 23,
+      "retrato": "humano_01_aventurero.webp",
+      "procedencia": "Valle Escarlata",
+      "oficio": "carpintero",
+      "historia": "Aprendió el oficio reconstruyendo graneros dañados por inundaciones.",
+      "pistaInicial": "Sus herramientas son nuevas pero su bolsa está casi vacía.",
+      "pistaInterrogatorio": "Admite que regaló sus antiguas herramientas a un aprendiz sin recursos.",
+      "intencionReal": "Quiere instalar un taller y construir viviendas resistentes.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "tradicion"
+      ],
+      "rasgos": [
+        "amable",
+        "leal",
+        "creativo"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "hum-05",
+      "nombre": "Dalia la Errante",
+      "raza": "humano",
+      "genero": "no_binario",
+      "edad": 31,
+      "retrato": "humano_05_explorador.webp",
+      "procedencia": "Costa de Ceniza",
+      "oficio": "artista",
+      "historia": "Intercambia canciones e historias por alojamiento y pan.",
+      "pistaInicial": "Conoce una balada sobre un robo que aún no se ha resuelto.",
+      "pistaInterrogatorio": "La canción se la contó una anciana; ofrece declarar ante el escriba.",
+      "intencionReal": "Quiere difundir leyendas y ayudar a identificar a un ladrón antiguo.",
+      "categoriaOculta": "ambigua",
+      "valores": [
+        "arte",
+        "libertad"
+      ],
+      "rasgos": [
+        "creativo",
+        "curioso",
+        "sociable"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 2,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre",
+        "no_binario"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "elf-01",
+      "nombre": "Héroe del Tiempo",
+      "raza": "elfo",
+      "genero": "hombre",
+      "edad": 17,
+      "retrato": "elfo_01_explorador.webp",
+      "procedencia": "Bosque Kokiri",
+      "oficio": "herborista",
+      "historia": "Estudia plantas medicinales y custodia una colección de semillas raras provenientes de otro mundo.",
+      "pistaInicial": "Trae hojas secas en botellas similares a las que se usan para guardar leche.",
+      "pistaInterrogatorio": "Distingue las hierbas y demuestra cuáles son comestibles y cuáles peligrosas.",
+      "intencionReal": "Quiere cultivar un jardín medicinal y compartir remedios.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "justicia"
+      ],
+      "rasgos": [
+        "amable",
+        "honesto",
+        "curioso"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 1,
+      "romanticismo": 4,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "elf-02",
+      "nombre": "Silwen Cantoazul",
+      "raza": "elfo",
+      "genero": "mujer",
+      "edad": 64,
+      "retrato": "elfa_04_flores.webp",
+      "procedencia": "Arboleda de Ner",
+      "oficio": "artista",
+      "historia": "Fue música de una corte élfica hasta que la expulsaron por desacato.",
+      "pistaInicial": "Su instrumento lleva un escudo nobiliario raspado.",
+      "pistaInterrogatorio": "Confiesa que se negó a interpretar canciones que exaltaban la guerra.",
+      "intencionReal": "Busca organizar conciertos pacíficos y hacer amistades.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "arte",
+        "libertad"
+      ],
+      "rasgos": [
+        "amable",
+        "pacifista",
+        "creativo"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 0,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "elf-03",
+      "nombre": "Thaeron Bruma",
+      "raza": "elfo",
+      "genero": "hombre",
+      "edad": 112,
+      "retrato": "elfo_03_noble.webp",
+      "procedencia": "Torres del Norte",
+      "oficio": "escriba",
+      "historia": "Copia contratos mercantiles y domina varias lenguas.",
+      "pistaInicial": "Presenta una carta sellada con cera de procedencia desconocida.",
+      "pistaInterrogatorio": "La carta contiene una denuncia contra una cofradía de estafadores.",
+      "intencionReal": "Quiere organizar archivos públicos y descubrir fraudes.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "saber",
+        "justicia"
+      ],
+      "rasgos": [
+        "honesto",
+        "reservado",
+        "curioso"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 0,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 3,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": -1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "elf-04",
+      "nombre": "Nimriel Flor de Luna",
+      "raza": "elfo",
+      "genero": "mujer",
+      "edad": 73,
+      "retrato": "elfa_02_bosque.webp",
+      "procedencia": "Jardines de Lúnar",
+      "oficio": "agricultor",
+      "historia": "Prueba cultivos capaces de prosperar en suelos poco fértiles.",
+      "pistaInicial": "Algunas semillas tienen un tono oscuro poco habitual.",
+      "pistaInterrogatorio": "Presenta un registro de experimentos: el tono procede de un tratamiento con ceniza.",
+      "intencionReal": "Desea compartir semillas y enseñar agricultura sostenible.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "naturaleza",
+        "familia"
+      ],
+      "rasgos": [
+        "amable",
+        "leal",
+        "curioso"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "elf-05",
+      "nombre": "Vaelis del Eco",
+      "raza": "elfo",
+      "genero": "hombre",
+      "edad": 95,
+      "retrato": "elfo_05_arquero.webp",
+      "procedencia": "Paso de Toral",
+      "oficio": "mensajero",
+      "historia": "Transporta mensajes secretos entre familias rivales.",
+      "pistaInicial": "Se niega a revelar el destinatario de una de sus cartas.",
+      "pistaInterrogatorio": "Admite que está cobrando a dos casas nobles por mantener secretos opuestos.",
+      "intencionReal": "Planea divulgar mensajes a cambio de dinero; no cometerá un delito tipificado en v2.",
+      "categoriaOculta": "ambigua",
+      "valores": [
+        "poder",
+        "comercio"
+      ],
+      "rasgos": [
+        "ambicioso",
+        "reservado",
+        "impulsivo"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 3,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 0,
+        "seguridad": -1,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": 0,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "ena-01",
+      "nombre": "Borin Martillofiel",
+      "raza": "enano",
+      "genero": "hombre",
+      "edad": 57,
+      "retrato": "enano_01_pelirrojo.webp",
+      "procedencia": "Minas de Caldor",
+      "oficio": "herrero",
+      "historia": "Llegó con una fragua portátil y promesas de fabricar buenos cerrojos.",
+      "pistaInicial": "Sus tenazas muestran marcas de haber forzado un cofre.",
+      "pistaInterrogatorio": "Reconoce que las utilizó para rescatar a un minero atrapado tras un derrumbe.",
+      "intencionReal": "Quiere reforzar puertas y formar aprendices de herrería.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "tradicion",
+        "justicia"
+      ],
+      "rasgos": [
+        "honesto",
+        "leal",
+        "protector"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 3,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": -2,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "ena-02",
+      "nombre": "Bruna Piedrafirme",
+      "raza": "enano",
+      "genero": "mujer",
+      "edad": 49,
+      "retrato": "enana_02_pelirroja.webp",
+      "procedencia": "Canteras de Olm",
+      "oficio": "albañil",
+      "historia": "Dirigió la construcción de puentes para caravanas.",
+      "pistaInicial": "Lleva planos arrugados que muestran una ruta de contrabando.",
+      "pistaInterrogatorio": "Explica que la ruta fue clausurada y señala una vía alternativa segura.",
+      "intencionReal": "Pretende construir casas y mejorar el acceso al mercado.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "tradicion"
+      ],
+      "rasgos": [
+        "amable",
+        "leal",
+        "creativo"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 1,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "ena-03",
+      "nombre": "Durgan Monedacorta",
+      "raza": "enano",
+      "genero": "hombre",
+      "edad": 61,
+      "retrato": "enano_03_anciano.webp",
+      "procedencia": "Mercado de Bronce",
+      "oficio": "comerciante",
+      "historia": "Presume de ganar siempre con intercambios de metales.",
+      "pistaInicial": "Pesa sus monedas con una balanza de platillos mal equilibrados.",
+      "pistaInterrogatorio": "Afirma que la balanza se dañó de camino y no permite calibrarla.",
+      "intencionReal": "Quiere estafar a comerciantes con monedas aligeradas.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "comercio",
+        "poder"
+      ],
+      "rasgos": [
+        "ambicioso",
+        "tramposo",
+        "conflictivo"
+      ],
+      "sociabilidad": 2,
+      "impulsividad": 3,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -2,
+        "seguridad": -1,
+        "prosperidad": 3
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 2,
+        "prosperidad": -1
+      },
+      "riesgosEventos": [
+        "estafa",
+        "pelea"
+      ]
+    },
+    {
+      "id": "ena-04",
+      "nombre": "Kelda de la Viga",
+      "raza": "enano",
+      "genero": "mujer",
+      "edad": 44,
+      "retrato": "enano_04_explorador.webp",
+      "procedencia": "Murallas de Korm",
+      "oficio": "carpintero",
+      "historia": "Trabajó en las defensas de varias ciudades y busca paz.",
+      "pistaInicial": "Su cinturón tiene la insignia de una guarnición derrotada.",
+      "pistaInterrogatorio": "La guarnición fue evacuada; ella se quedó a reparar las casas de civiles.",
+      "intencionReal": "Quiere levantar viviendas junto a cualquier albañil dispuesto.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "tradicion"
+      ],
+      "rasgos": [
+        "amable",
+        "leal",
+        "protector"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 1,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": -1,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "ena-05",
+      "nombre": "Orik Tocapiedra",
+      "raza": "enano",
+      "genero": "hombre",
+      "edad": 38,
+      "retrato": "enano_05_guerrero.webp",
+      "procedencia": "Galerías de Ur",
+      "oficio": "artesano",
+      "historia": "Talla amuletos y figuras de piedra con símbolos antiguos.",
+      "pistaInicial": "Uno de sus collares tiene el signo de una hermandad desaparecida.",
+      "pistaInterrogatorio": "Aclara que compra piedra reciclada y desconoce la historia del signo.",
+      "intencionReal": "Pretende abrir un taller honesto y recuperar un arte antiguo.",
+      "categoriaOculta": "neutra",
+      "valores": [
+        "arte",
+        "tradicion"
+      ],
+      "rasgos": [
+        "creativo",
+        "reservado",
+        "honesto"
+      ],
+      "sociabilidad": 2,
+      "impulsividad": 1,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 0,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "tro-01",
+      "nombre": "Grum Musgocálido",
+      "raza": "troll",
+      "genero": "hombre",
+      "edad": 45,
+      "retrato": "troll_01_campesino.webp",
+      "procedencia": "Pantano del Este",
+      "oficio": "agricultor",
+      "historia": "Cultiva hongos gigantes que prosperan en tierras anegadas.",
+      "pistaInicial": "El saco que carga desprende un olor muy penetrante.",
+      "pistaInterrogatorio": "Ofrece muestras y explica que solo necesitan cocción prolongada.",
+      "intencionReal": "Quiere alimentar a la villa y hacer amigos pese a su aspecto.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "naturaleza",
+        "familia"
+      ],
+      "rasgos": [
+        "amable",
+        "pacifista",
+        "sociable"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "tro-02",
+      "nombre": "Tara Rocaviva",
+      "raza": "troll",
+      "genero": "mujer",
+      "edad": 36,
+      "retrato": "troll_02_pelirroja.webp",
+      "procedencia": "Cañón de Bruma",
+      "oficio": "albañil",
+      "historia": "Trabajó moviendo grandes bloques para reconstruir una muralla.",
+      "pistaInicial": "Su brazo tiene marcas de grilletes de hierro.",
+      "pistaInterrogatorio": "Cuenta que fue prisionera de una cantera y huyó cuando cerró.",
+      "intencionReal": "Busca empezar de nuevo construyendo casas para otros.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "libertad",
+        "justicia"
+      ],
+      "rasgos": [
+        "amable",
+        "protector",
+        "leal"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": -1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "tro-03",
+      "nombre": "Brok Quiebrarramas",
+      "raza": "troll",
+      "genero": "hombre",
+      "edad": 40,
+      "retrato": "troll_03_guerrero.webp",
+      "procedencia": "Montañas de Lodo",
+      "oficio": "guardia",
+      "historia": "Se ofrece como vigilante nocturno a cambio de alojamiento.",
+      "pistaInicial": "Golpea sin querer la mesa mientras relata una disputa pasada.",
+      "pistaInterrogatorio": "Confiesa que perdió su anterior empleo tras agredir a un compañero.",
+      "intencionReal": "Pretende imponer respeto mediante la fuerza; puede iniciar peleas graves.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "poder",
+        "tradicion"
+      ],
+      "rasgos": [
+        "violento",
+        "conflictivo",
+        "impulsivo"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 4,
+      "romanticismo": 0,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -2,
+        "seguridad": 2,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": -1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": [
+        "pelea",
+        "violencia"
+      ]
+    },
+    {
+      "id": "tro-04",
+      "nombre": "Mogla Broteverde",
+      "raza": "troll",
+      "genero": "mujer",
+      "edad": 52,
+      "retrato": "troll_04_maga.webp",
+      "procedencia": "Orillas de Dran",
+      "oficio": "herborista",
+      "historia": "Guarda remedios de su pueblo en hojas secas y agua de manantial.",
+      "pistaInicial": "Su receta principal lleva un ingrediente de sabor amargo.",
+      "pistaInterrogatorio": "Enseña cómo separar ese ingrediente de plantas tóxicas.",
+      "intencionReal": "Desea atender heridos y preservar conocimientos tradicionales.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "naturaleza",
+        "justicia"
+      ],
+      "rasgos": [
+        "amable",
+        "protector",
+        "curioso"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "tro-05",
+      "nombre": "Ruk Tamborhondo",
+      "raza": "troll",
+      "genero": "hombre",
+      "edad": 27,
+      "retrato": "troll_05_joven.webp",
+      "procedencia": "Poblado del Fangal",
+      "oficio": "posadero",
+      "historia": "Regenta posadas temporales y organiza festejos para viajeros.",
+      "pistaInicial": "Lleva una nota de deuda con varios nombres tachados.",
+      "pistaInterrogatorio": "La deuda corresponde al alquiler de un escenario que ha pagado casi por completo.",
+      "intencionReal": "Busca abrir una posada honesta con música y alojamiento; es impulsivo, no delictivo.",
+      "categoriaOculta": "ambigua",
+      "valores": [
+        "arte",
+        "aventura"
+      ],
+      "rasgos": [
+        "creativo",
+        "sociable",
+        "impulsivo"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 3,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "nag-01",
+      "nombre": "Sashira del Manantial",
+      "raza": "naga",
+      "genero": "mujer",
+      "edad": 41,
+      "retrato": "naga_01_sacerdotisa_verde.webp",
+      "procedencia": "Templo de Asha",
+      "oficio": "sanador",
+      "historia": "Aprendió técnicas de curación con aguas minerales.",
+      "pistaInicial": "Su frasco principal está protegido por una cadena.",
+      "pistaInterrogatorio": "Explica que protege una muestra pura para comparar remedios adulterados.",
+      "intencionReal": "Busca abrir un dispensario y formar aprendices.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "saber",
+        "justicia"
+      ],
+      "rasgos": [
+        "amable",
+        "honesto",
+        "protector"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "nag-02",
+      "nombre": "Vesh el Cartógrafo",
+      "raza": "naga",
+      "genero": "hombre",
+      "edad": 50,
+      "retrato": "naga_04_sabio_anciano.webp",
+      "procedencia": "Delta de Orim",
+      "oficio": "escriba",
+      "historia": "Dibuja mapas de canales y rutas de comercio fluvial.",
+      "pistaInicial": "Sus mapas omiten una ensenada importante.",
+      "pistaInterrogatorio": "Confiesa que omite rutas sagradas para impedir saqueos.",
+      "intencionReal": "Quiere cartografiar caminos seguros preservando sitios protegidos.",
+      "categoriaOculta": "ambigua",
+      "valores": [
+        "saber",
+        "naturaleza"
+      ],
+      "rasgos": [
+        "curioso",
+        "reservado",
+        "honesto"
+      ],
+      "sociabilidad": 2,
+      "impulsividad": 0,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "nag-03",
+      "nombre": "Zhera Sedaoscura",
+      "raza": "naga",
+      "genero": "mujer",
+      "edad": 37,
+      "retrato": "naga_05_pícara_violeta.webp",
+      "procedencia": "Puertos del Limo",
+      "oficio": "comerciante",
+      "historia": "Ofrece ungüentos, joyas y tintes llegados por río.",
+      "pistaInicial": "Dos clientes anteriores figuran en su cuaderno como deudores.",
+      "pistaInterrogatorio": "Muestra contratos ambiguos con intereses muy superiores a los anunciados.",
+      "intencionReal": "Planea hacer contratos engañosos y quedarse con ahorros de familias.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "comercio",
+        "poder"
+      ],
+      "rasgos": [
+        "tramposo",
+        "ambicioso",
+        "reservado"
+      ],
+      "sociabilidad": 2,
+      "impulsividad": 2,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -2,
+        "seguridad": -1,
+        "prosperidad": 3
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": -1
+      },
+      "riesgosEventos": [
+        "estafa"
+      ]
+    },
+    {
+      "id": "nag-04",
+      "nombre": "Oriss de las Aguas",
+      "raza": "naga",
+      "genero": "hombre",
+      "edad": 30,
+      "retrato": "naga_03_sacerdotisa_azul.webp",
+      "procedencia": "Estuario de Namar",
+      "oficio": "pescador",
+      "historia": "Construye redes resistentes y conoce la marea de cada estación.",
+      "pistaInicial": "Sus redes muestran reparaciones hechas con cuerdas militares.",
+      "pistaInterrogatorio": "Las cuerdas se las regaló un soldado que volvió a su casa.",
+      "intencionReal": "Quiere mejorar la pesca y conocer a gente fuera de su estuario.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "naturaleza"
+      ],
+      "rasgos": [
+        "amable",
+        "leal",
+        "pacifista"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "hombre"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "nag-05",
+      "nombre": "Khalor Colmillo Frío",
+      "raza": "naga",
+      "genero": "hombre",
+      "edad": 58,
+      "retrato": "naga_02_guerrero_rojo.webp",
+      "procedencia": "Ruinas de Terek",
+      "oficio": "herrero",
+      "historia": "Asegura que sabe reforzar cerraduras de templos abandonados.",
+      "pistaInicial": "Una de sus dagas lleva marcas de una disputa reciente.",
+      "pistaInterrogatorio": "Reconoce haber atacado a otro trabajador por una deuda.",
+      "intencionReal": "Planea amenazar a vecinos para conseguir influencia; puede provocar tragedias.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "poder",
+        "tradicion"
+      ],
+      "rasgos": [
+        "violento",
+        "conflictivo",
+        "ambicioso"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 4,
+      "romanticismo": 0,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -3,
+        "seguridad": -1,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 2,
+        "prosperidad": 0
+      },
+      "riesgosEventos": [
+        "pelea",
+        "violencia"
+      ]
+    },
+    {
+      "id": "fau-01",
+      "nombre": "Elian de la Hoja",
+      "raza": "centauro",
+      "genero": "hombre",
+      "edad": 35,
+      "retrato": "centauro_01.webp",
+      "procedencia": "Bosque de Valhondo",
+      "oficio": "herborista",
+      "historia": "Ha recorrido los claros del norte recogiendo plantas para curar a los pastores.",
+      "pistaInicial": "Lleva un zurrón de hierbas aromáticas y un cuaderno de campo.",
+      "pistaInterrogatorio": "Enseña las anotaciones de las familias a las que ha atendido durante el viaje.",
+      "intencionReal": "Quiere abrir un pequeño puesto de remedios para quien lo necesite.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "naturaleza",
+        "saber"
+      ],
+      "rasgos": [
+        "amable",
+        "curioso",
+        "protector"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "no_binario"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "fau-02",
+      "nombre": "Aina Trenza de Cobre",
+      "raza": "centauro",
+      "genero": "mujer",
+      "edad": 29,
+      "retrato": "centauro_02.webp",
+      "procedencia": "Praderas de Tiloalto",
+      "oficio": "agricultor",
+      "historia": "Aprendió a rotar los cultivos con su familia y busca tierras donde echar raíces.",
+      "pistaInicial": "Guarda semillas de varias regiones en pequeños saquitos cosidos.",
+      "pistaInterrogatorio": "Explica cómo identificar las semillas y ofrece compartir la primera cosecha.",
+      "intencionReal": "Desea fundar una huerta comunal y encontrar un lugar estable.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "naturaleza",
+        "familia"
+      ],
+      "rasgos": [
+        "honesto",
+        "sociable",
+        "leal"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 1,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 0,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "fau-03",
+      "nombre": "Teo Flauta de Bruma",
+      "raza": "centauro",
+      "genero": "no_binario",
+      "edad": 32,
+      "retrato": "centauro_03.webp",
+      "procedencia": "Laderas del Viento",
+      "oficio": "artista",
+      "historia": "Viaja de pueblo en pueblo tocando melodías que aprendió de su abuela.",
+      "pistaInicial": "Su flauta tiene una grieta cubierta con hilo rojo.",
+      "pistaInterrogatorio": "Cuenta que la grieta se la hizo una niña que quiso aprender a tocarla.",
+      "intencionReal": "Busca un lugar donde compartir música y enseñar a los más jóvenes.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "arte",
+        "libertad"
+      ],
+      "rasgos": [
+        "creativo",
+        "amable",
+        "sociable"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 2,
+      "romanticismo": 4,
+      "buscaPareja": true,
+      "atraccion": [
+        "mujer",
+        "no_binario"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "fau-04",
+      "nombre": "Maela Tressemillas",
+      "raza": "centauro",
+      "genero": "mujer",
+      "edad": 46,
+      "retrato": "centauro_04.webp",
+      "procedencia": "Robledal de Niebla Clara",
+      "oficio": "carpintero",
+      "historia": "Reparó cercas, carros y puentes en aldeas aisladas durante años.",
+      "pistaInicial": "Su caja de herramientas está cuidada, aunque tiene marcas de barro reciente.",
+      "pistaInterrogatorio": "Relata cómo reparó el puente de una aldea antes de que llegara la crecida.",
+      "intencionReal": "Quiere ayudar a levantar viviendas seguras y tener un taller propio.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "tradicion",
+        "justicia"
+      ],
+      "rasgos": [
+        "honesto",
+        "pacifista",
+        "protector"
+      ],
+      "sociabilidad": 2,
+      "impulsividad": 0,
+      "romanticismo": 2,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "fau-05",
+      "nombre": "Ruan Zarzamora",
+      "raza": "centauro",
+      "genero": "hombre",
+      "edad": 38,
+      "retrato": "centauro_05.webp",
+      "procedencia": "Camino de las Tres Ferias",
+      "oficio": "comerciante",
+      "historia": "Ha trabajado con caravanas que cruzan los mercados de la comarca.",
+      "pistaInicial": "Ofrece monedas antiguas a cambio de una cama y un plato caliente.",
+      "pistaInterrogatorio": "Evita explicar el origen de las monedas y cambia de tema al preguntarle por sus antiguos socios.",
+      "intencionReal": "Pretende introducir monedas de peso falso en el mercado local.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "comercio",
+        "poder"
+      ],
+      "rasgos": [
+        "ambicioso",
+        "tramposo",
+        "reservado"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 2,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 0,
+        "seguridad": -1,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": -1
+      },
+      "riesgosEventos": [
+        "estafa"
+      ]
+    },
+    {
+      "id": "gar-01",
+      "nombre": "Aldor Velaquieta",
+      "raza": "gargola",
+      "genero": "hombre",
+      "edad": 118,
+      "retrato": "gargola_01.webp",
+      "procedencia": "Campanario de Niebla",
+      "oficio": "guardia",
+      "historia": "Vigiló un puente de montaña hasta que la guerra vació los caminos.",
+      "pistaInicial": "La piedra de sus alas tiene marcas de hollín reciente.",
+      "pistaInterrogatorio": "Cuenta que protegió a una familia que se refugió bajo el puente.",
+      "intencionReal": "Busca un puesto de guardia y un lugar tranquilo donde descansar.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "justicia",
+        "tradicion"
+      ],
+      "rasgos": [
+        "leal",
+        "protector",
+        "pacifista"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 0,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 4,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": 0,
+        "seguridad": -1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "gar-02",
+      "nombre": "Varda Pizarra Clara",
+      "raza": "gargola",
+      "genero": "mujer",
+      "edad": 76,
+      "retrato": "gargola_02.webp",
+      "procedencia": "Acantilados de Sietevientos",
+      "oficio": "escriba",
+      "historia": "Grababa acuerdos de paz en los muros de los pueblos que visitaba.",
+      "pistaInicial": "Lleva una tablilla con nombres raspados.",
+      "pistaInterrogatorio": "Explica que eran los nombres de una patrulla que regresó a casa.",
+      "intencionReal": "Quiere conservar las historias de quienes viven en Valdoria.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "saber",
+        "justicia"
+      ],
+      "rasgos": [
+        "honesto",
+        "reservado",
+        "curioso"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 0,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 2,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "gar-03",
+      "nombre": "Krovan Grieta Negra",
+      "raza": "gargola",
+      "genero": "hombre",
+      "edad": 93,
+      "retrato": "gargola_03.webp",
+      "procedencia": "Fortaleza de Rocafría",
+      "oficio": "guardia",
+      "historia": "Fue expulsado de su antigua guarnición tras perder el control durante una disputa.",
+      "pistaInicial": "Aprieta los puños cada vez que oye una campana.",
+      "pistaInterrogatorio": "Admite que una riña suya acabó con varias personas heridas.",
+      "intencionReal": "Desea refugio, pero su temperamento puede poner en peligro a los vecinos.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "poder",
+        "tradicion"
+      ],
+      "rasgos": [
+        "violento",
+        "conflictivo",
+        "impulsivo"
+      ],
+      "sociabilidad": 0,
+      "impulsividad": 4,
+      "romanticismo": 0,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -2,
+        "seguridad": 1,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": [
+        "pelea",
+        "violencia"
+      ]
+    },
+    {
+      "id": "gar-04",
+      "nombre": "Eira Musgo de Luna",
+      "raza": "gargola",
+      "genero": "mujer",
+      "edad": 64,
+      "retrato": "gargola_04.webp",
+      "procedencia": "Jardines de la Torre Hundida",
+      "oficio": "herborista",
+      "historia": "Cultiva líquenes medicinales en las grietas de las murallas.",
+      "pistaInicial": "Su capa está cubierta de hojas pegadas con barro.",
+      "pistaInterrogatorio": "Muestra un ungüento que preparó para un cantero quemado.",
+      "intencionReal": "Quiere compartir sus remedios y cuidar el jardín comunal.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "naturaleza",
+        "familia"
+      ],
+      "rasgos": [
+        "amable",
+        "pacifista",
+        "creativo"
+      ],
+      "sociabilidad": 2,
+      "impulsividad": 0,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "gar-05",
+      "nombre": "Neral Sombrapluma",
+      "raza": "gargola",
+      "genero": "no_binario",
+      "edad": 81,
+      "retrato": "gargola_05.webp",
+      "procedencia": "Mercado de las Chimeneas",
+      "oficio": "comerciante",
+      "historia": "Vende reliquias que, según dice, recuperó de torres abandonadas.",
+      "pistaInicial": "Dos monedas de su bolsa tienen bordes sospechosamente finos.",
+      "pistaInterrogatorio": "No permite pesar las monedas y cambia de tema al hablar de sus socios.",
+      "intencionReal": "Pretende colar monedas recortadas en el mercado de la villa.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "comercio",
+        "poder"
+      ],
+      "rasgos": [
+        "tramposo",
+        "ambicioso",
+        "reservado"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 2,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 0,
+        "seguridad": -1,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": -1
+      },
+      "riesgosEventos": [
+        "estafa"
+      ]
+    },
+    {
+      "id": "hom-01",
+      "nombre": "Miga de Roble",
+      "raza": "homunculo",
+      "genero": "mujer",
+      "edad": 24,
+      "retrato": "homunculo_01_muneco_madera.webp",
+      "procedencia": "Taller de los Sauces",
+      "oficio": "artesano",
+      "historia": "Aprendió a tallar juguetes reparando las piezas de su propio cuerpo.",
+      "pistaInicial": "Sus articulaciones de madera están pulidas por el uso.",
+      "pistaInterrogatorio": "Enseña un pequeño pájaro tallado y ofrece regalarlo a la escuela.",
+      "intencionReal": "Quiere abrir un taller de juguetes y enseñar el oficio.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "arte",
+        "familia"
+      ],
+      "rasgos": [
+        "creativo",
+        "amable",
+        "honesto"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer",
+        "no_binario"
+      ],
+      "efectoEntrada": {
+        "moral": 2,
+        "seguridad": 0,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "hom-02",
+      "nombre": "Tálix Runapiedra",
+      "raza": "homunculo",
+      "genero": "hombre",
+      "edad": 41,
+      "retrato": "homunculo_02_golem_runico.webp",
+      "procedencia": "Canteras de Fulgor",
+      "oficio": "albañil",
+      "historia": "Reparaba muros de contención para evitar desprendimientos en las minas.",
+      "pistaInicial": "Las runas de sus hombros están desgastadas.",
+      "pistaInterrogatorio": "Explica que las marcas registran los nombres de sus antiguos compañeros.",
+      "intencionReal": "Busca trabajo estable y quiere ayudar a construir viviendas seguras.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "justicia",
+        "tradicion"
+      ],
+      "rasgos": [
+        "protector",
+        "leal",
+        "reservado"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 1,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": 0,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "hom-03",
+      "nombre": "Bastión de Latón",
+      "raza": "homunculo",
+      "genero": "hombre",
+      "edad": 33,
+      "retrato": "homunculo_03_automata_latón.webp",
+      "procedencia": "Fundición del Este",
+      "oficio": "guardia",
+      "historia": "Sirvió como centinela hasta que su creador desapareció sin dejar instrucciones.",
+      "pistaInicial": "Se queda inmóvil cuando escucha órdenes secas.",
+      "pistaInterrogatorio": "Asegura que ya no obedece a quien no se haya ganado su confianza.",
+      "intencionReal": "Quiere proteger a la villa, aunque reacciona con violencia ante las amenazas.",
+      "categoriaOculta": "ambigua",
+      "valores": [
+        "justicia",
+        "libertad"
+      ],
+      "rasgos": [
+        "violento",
+        "protector",
+        "impulsivo"
+      ],
+      "sociabilidad": 0,
+      "impulsividad": 4,
+      "romanticismo": 0,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -1,
+        "seguridad": 4,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": 0,
+        "seguridad": -1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": [
+        "pelea",
+        "violencia"
+      ]
+    },
+    {
+      "id": "hom-04",
+      "nombre": "Lúa Porcelana",
+      "raza": "homunculo",
+      "genero": "mujer",
+      "edad": 28,
+      "retrato": "homunculo_04_porcelana_magica.webp",
+      "procedencia": "Palacio de los Espejos",
+      "oficio": "sanador",
+      "historia": "Fue creada para atender a una familia noble y se marchó cuando cerró la enfermería.",
+      "pistaInicial": "Protege con cuidado una caja de instrumentos médicos.",
+      "pistaInterrogatorio": "Los instrumentos llevan grabado el sello de un hospital que aún existe.",
+      "intencionReal": "Busca cuidar a los vecinos y volver a ejercer su oficio.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "familia",
+        "justicia"
+      ],
+      "rasgos": [
+        "amable",
+        "honesto",
+        "pacifista"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 0,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer",
+        "no_binario"
+      ],
+      "efectoEntrada": {
+        "moral": 3,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "hom-05",
+      "nombre": "Pespunte",
+      "raza": "homunculo",
+      "genero": "no_binario",
+      "edad": 22,
+      "retrato": "homunculo_05_muneco_trapo.webp",
+      "procedencia": "Carromato de la Feria Gris",
+      "oficio": "mensajero",
+      "historia": "Llevaba cartas entre aldeas hasta que el titiritero que le dio vida desapareció.",
+      "pistaInicial": "Guarda cartas sin abrir en un bolsillo cosido al pecho.",
+      "pistaInterrogatorio": "Las cartas son agradecimientos de personas a quienes ayudó a reunirse.",
+      "intencionReal": "Quiere quedarse en la villa y seguir llevando noticias.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "libertad",
+        "familia"
+      ],
+      "rasgos": [
+        "sociable",
+        "leal",
+        "curioso"
+      ],
+      "sociabilidad": 4,
+      "impulsividad": 2,
+      "romanticismo": 3,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer",
+        "no_binario"
+      ],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "lic-01",
+      "nombre": "Darek Ceniza Gris",
+      "raza": "licantropo",
+      "genero": "hombre",
+      "edad": 34,
+      "retrato": "licantropo_01_guerrero_gris.webp",
+      "procedencia": "Paso de la Luna Rota",
+      "oficio": "guardia",
+      "historia": "Abandonó una compañía mercenaria después de una disputa que terminó mal.",
+      "pistaInicial": "Evita acercarse a la multitud y vigila todas las salidas.",
+      "pistaInterrogatorio": "Confiesa que una pelea suya dejó a un antiguo compañero gravemente herido.",
+      "intencionReal": "Quiere empezar de nuevo, pero sus arrebatos pueden acabar en tragedia.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "justicia",
+        "libertad"
+      ],
+      "rasgos": [
+        "violento",
+        "conflictivo",
+        "impulsivo"
+      ],
+      "sociabilidad": 0,
+      "impulsividad": 4,
+      "romanticismo": 0,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -2,
+        "seguridad": 1,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": [
+        "pelea",
+        "violencia"
+      ]
+    },
+    {
+      "id": "lic-02",
+      "nombre": "Iria Nieveclara",
+      "raza": "licantropo",
+      "genero": "mujer",
+      "edad": 27,
+      "retrato": "licantropa_02_exploradora_blanca.webp",
+      "procedencia": "Bosque de los Pinos Altos",
+      "oficio": "mensajero",
+      "historia": "Guiaba a viajeros por senderos nevados cuando los caminos principales quedaban cerrados.",
+      "pistaInicial": "Lleva un mapa con rutas marcadas a mano.",
+      "pistaInterrogatorio": "Señala varios refugios de montaña donde dejó provisiones para desconocidos.",
+      "intencionReal": "Quiere trabajar como mensajera y ayudar a mantener abiertos los caminos.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "aventura",
+        "naturaleza"
+      ],
+      "rasgos": [
+        "honesto",
+        "protector",
+        "sociable"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 1,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 1,
+        "seguridad": 2,
+        "prosperidad": 1
+      },
+      "efectoRechazo": {
+        "moral": -1,
+        "seguridad": -1,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "lic-03",
+      "nombre": "Ragna Colmillo Rojo",
+      "raza": "licantropo",
+      "genero": "mujer",
+      "edad": 39,
+      "retrato": "licantropo_03_berseker.webp",
+      "procedencia": "Quebrada del Cuervo",
+      "oficio": "albañil",
+      "historia": "Trabajó en cuadrillas que despejaban derrumbes y reparaban caminos.",
+      "pistaInicial": "Su maza tiene una muesca reciente y aún conserva polvo de piedra.",
+      "pistaInterrogatorio": "Admite que perdió los estribos cuando un capataz golpeó a un aprendiz.",
+      "intencionReal": "Quiere trabajar, aunque puede iniciar peleas cuando cree que alguien abusa de otra persona.",
+      "categoriaOculta": "ambigua",
+      "valores": [
+        "justicia",
+        "familia"
+      ],
+      "rasgos": [
+        "conflictivo",
+        "protector",
+        "impulsivo"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 3,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": -1,
+        "seguridad": 0,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": 0,
+        "seguridad": 0,
+        "prosperidad": -1
+      },
+      "riesgosEventos": [
+        "pelea"
+      ]
+    },
+    {
+      "id": "lic-04",
+      "nombre": "Oran Lomo de Nieve",
+      "raza": "licantropo",
+      "genero": "hombre",
+      "edad": 61,
+      "retrato": "licantropo_04_sabio_anciano.webp",
+      "procedencia": "Aldea del Abedul",
+      "oficio": "sanador",
+      "historia": "Atendió a pastores y leñadores en una aldea remota durante décadas.",
+      "pistaInicial": "Su bastón tiene marcas de nombres grabadas en la madera.",
+      "pistaInterrogatorio": "Cada nombre pertenece a alguien que ayudó a recuperarse de una enfermedad.",
+      "intencionReal": "Busca un sitio tranquilo donde ejercer como sanador y enseñar a un aprendiz.",
+      "categoriaOculta": "beneficiosa",
+      "valores": [
+        "saber",
+        "familia"
+      ],
+      "rasgos": [
+        "pacifista",
+        "honesto",
+        "reservado"
+      ],
+      "sociabilidad": 1,
+      "impulsividad": 0,
+      "romanticismo": 1,
+      "buscaPareja": false,
+      "atraccion": [],
+      "efectoEntrada": {
+        "moral": 4,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "efectoRechazo": {
+        "moral": -2,
+        "seguridad": 0,
+        "prosperidad": 0
+      },
+      "riesgosEventos": []
+    },
+    {
+      "id": "lic-05",
+      "nombre": "Vela de Ojos Dorados",
+      "raza": "licantropo",
+      "genero": "mujer",
+      "edad": 32,
+      "retrato": "licantropa_05_picara.webp",
+      "procedencia": "Feria del Camino Viejo",
+      "oficio": "comerciante",
+      "historia": "Compra objetos pequeños en los pueblos y los revende en las ferias.",
+      "pistaInicial": "Lleva una bolsa de monedas que no deja de cambiar de mano.",
+      "pistaInterrogatorio": "Varias monedas tienen menos peso del que deberían.",
+      "intencionReal": "Quiere enriquecerse colando moneda recortada en las transacciones.",
+      "categoriaOculta": "peligrosa",
+      "valores": [
+        "comercio",
+        "aventura"
+      ],
+      "rasgos": [
+        "tramposo",
+        "ambicioso",
+        "sociable"
+      ],
+      "sociabilidad": 3,
+      "impulsividad": 2,
+      "romanticismo": 2,
+      "buscaPareja": true,
+      "atraccion": [
+        "hombre",
+        "mujer"
+      ],
+      "efectoEntrada": {
+        "moral": 0,
+        "seguridad": -1,
+        "prosperidad": 2
+      },
+      "efectoRechazo": {
+        "moral": 1,
+        "seguridad": 1,
+        "prosperidad": -1
+      },
+      "riesgosEventos": [
+        "estafa"
+      ]
+    }
+  ],
+  "generadorPseudoaleatorio": {
+    "semillaInicial": "(Date.now() ^ (Math.random() * 0xffffffff)) >>> 0",
+    "algoritmo": "Mulberry32: a = (a + 0x6D2B79F5) >>> 0; t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); devuelve ((t ^ (t >>> 14)) >>> 0) / 4294967296",
+    "tirada": "siguienteNumero * 100 < probabilidad",
+    "guardarEstado": true
+  },
+  "seleccionCandidatos": {
+    "trabajo": "turnoIngreso ascendente, id ascendente; máximo 2 y una sola vez por residente.",
+    "construccion": "casasConstruidas ascendente, turnoIngreso ascendente, id ascendente.",
+    "amistadRomance": "compatibilidad descendente, ids ascendentes; elección uniforme entre los tres primeros válidos.",
+    "rivalidad": "compatibilidad ascendente, ids ascendentes; elección entre los tres primeros válidos.",
+    "pelea": "agresores por impulsividad descendente; elegir objetivo compatible más bajo; no repetir el mismo par.",
+    "estafa": "residentes elegibles por turnoIngreso ascendente, después id.",
+    "muerte": "rivalidades activas primero, parejas violentas después y violencia general al final; desempatar por impulsividad descendente e id."
+  }
+}

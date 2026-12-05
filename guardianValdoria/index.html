@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Francisco Javier Carrera Barrios">
+  <title>El Guardián de Valdoria</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚜</text></svg>">
+  <link rel="stylesheet" href="./css/estilos.css">
+  <script src="./js/datos.js" defer></script>
+  <script src="./js/estado.js" defer></script>
+  <script src="./js/reglas.js" defer></script>
+  <script src="./js/almacenamiento.js" defer></script>
+  <script src="./js/presentacion.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <p class="marca">⚜ El Guardián de Valdoria</p>
+    <button id="btn-nueva" class="boton boton--secundario" type="button">Nueva guardia</button>
+  </header>
+
+  <main class="app">
+    <section id="panel-estado" class="panel panel-estado" aria-label="Estado de la villa" hidden>
+      <dl class="estadisticas">
+        <div class="estadistica" data-estadistica="moral">
+          <dt>Moral</dt>
+          <dd><span class="estadistica__valor">60</span> / 100</dd>
+          <dd class="barra"><span class="barra__relleno"></span></dd>
+        </div>
+        <div class="estadistica" data-estadistica="seguridad">
+          <dt>Seguridad</dt>
+          <dd><span class="estadistica__valor">60</span> / 100</dd>
+          <dd class="barra"><span class="barra__relleno"></span></dd>
+        </div>
+        <div class="estadistica" data-estadistica="prosperidad">
+          <dt>Prosperidad</dt>
+          <dd><span class="estadistica__valor">40</span> / 100</dd>
+          <dd class="barra"><span class="barra__relleno"></span></dd>
+        </div>
+      </dl>
+
+      <div class="progreso">
+        <p id="texto-progreso" class="progreso__texto"></p>
+        <progress id="barra-progreso" class="progreso__barra" max="20" value="0"></progress>
+        <p id="texto-pulso" class="progreso__pulso"></p>
+      </div>
+    </section>
+
+    <div class="tablero">
+      <div class="escena">
+        <section id="pantalla-inicio" class="panel pantalla pantalla--inicio">
+          <p class="etiqueta">Tu guardia empieza aquí</p>
+          <h1>El Guardián de Valdoria</h1>
+          <p class="entradilla">Eres responsable de las puertas de una pequeña villa medieval. Llegan visitantes con historias y pistas: decide quién entra y ayuda a Valdoria a prosperar.</p>
+          <ul class="sellos">
+            <li>20 visitantes por guardia</li>
+            <li>3 estadísticas</li>
+            <li>5 pulsos de vida</li>
+          </ul>
+          <ol class="reglas">
+            <li><strong>Interroga</strong> una vez a cada visitante para conocer una segunda pista. No gasta turno.</li>
+            <li><strong>Deja pasar</strong> o <strong>rechaza</strong>: cada decisión cambia la moral, la seguridad y la prosperidad.</li>
+            <li>Cada cuatro visitantes llega un <strong>pulso de vida</strong>: la villa paga su mantenimiento y hasta dos residentes trabajan.</li>
+            <li>Si una estadística llega a 0, la guardia termina.</li>
+          </ol>
+          <button id="btn-empezar" class="boton boton--principal" type="button" disabled>Cargando catálogo…</button>
+        </section>
+
+        <section id="pantalla-puerta" class="panel pantalla" hidden>
+          <p id="etiqueta-turno" class="etiqueta"></p>
+          <h2>¿Quién llama a las puertas?</h2>
+          <p id="aviso-decision" class="aviso" hidden></p>
+
+          <section id="ficha" class="ficha"></section>
+
+          <section id="pista-interrogatorio" class="pista pista--interrogatorio" hidden>
+            <h3>Lo que descubres al interrogar</h3>
+            <p id="texto-interrogatorio"></p>
+          </section>
+
+          <div class="acciones">
+            <button id="btn-interrogar" class="boton boton--interrogar" type="button">Interrogar</button>
+            <button id="btn-aceptar" class="boton boton--aceptar" type="button">Dejar pasar</button>
+            <button id="btn-rechazar" class="boton boton--rechazar" type="button">Rechazar</button>
+          </div>
+        </section>
+
+        <section id="pantalla-pulso" class="panel pantalla" hidden>
+          <p id="etiqueta-pulso" class="etiqueta"></p>
+          <h2>La vida en Valdoria</h2>
+
+          <h3>Mantenimiento de la villa</h3>
+          <table id="tabla-mantenimiento" class="tabla">
+            <thead>
+              <tr>
+                <th>Estadística</th>
+                <th>Antes</th>
+                <th>Mantenimiento</th>
+                <th>Extra (≤ 30)</th>
+                <th>Después</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <h3>Trabajo de los residentes</h3>
+          <ul id="lista-trabajos" class="lista"></ul>
+
+          <h3>Balance del pulso</h3>
+          <ul id="lista-balance" class="lista balance"></ul>
+
+          <button id="btn-continuar" class="boton boton--principal" type="button">Continuar la guardia</button>
+        </section>
+
+        <section id="pantalla-final" class="panel pantalla" hidden>
+          <p class="etiqueta">Fin de la guardia</p>
+          <h2 id="titulo-final"></h2>
+          <p id="motivo-final" class="entradilla"></p>
+          <dl id="resumen-final" class="resumen-final"></dl>
+
+          <h3>Intenciones reveladas</h3>
+          <ol id="lista-reveladas" class="lista-reveladas"></ol>
+
+          <button id="btn-final-nueva" class="boton boton--principal" type="button">Empezar una guardia nueva</button>
+        </section>
+
+        <section id="pantalla-error" class="panel pantalla pantalla--error" hidden>
+          <h2>No se pudo cargar el catálogo</h2>
+          <p id="texto-error"></p>
+          <p>Abre el proyecto con un servidor estático local (por ejemplo <code>npx serve .</code> o <code>python -m http.server</code>), no con doble clic sobre <code>index.html</code>.</p>
+        </section>
+      </div>
+
+      <aside id="villa" class="panel villa" hidden>
+        <h2>Habitantes</h2>
+        <p id="resumen-poblacion" class="villa__resumen"></p>
+        <ul id="lista-habitantes" class="lista-habitantes"></ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <p>Práctica UT3 · Desarrollo Web en Entorno Cliente · Francisco Javier Carrera Barrios · 2º DAW</p>
+  </footer>
+</body>
+</html>
