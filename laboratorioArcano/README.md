@@ -1,6 +1,7 @@
 # Laboratorio Arcano
 
 Autor: Francisco Javier Carrera Barrios
+
 CSS y Estilo: Claude
 
 Juego web en el que se combinan dos ingredientes para descubrir sustancias nuevas. El objetivo es conseguir luz eterna o antídoto con el menor número de intentos.
